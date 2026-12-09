@@ -1,6 +1,6 @@
 # Spendly
 
-Personal expense tracker made for Google Cloud Programming (Project 4).
+Personal expense tracker made for Google Cloud Programming.
 
 ## Architecture
 

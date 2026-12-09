@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Spendly">
+<meta name="description" content="Spendly - a simple personal expense tracker">
+<title>Spendly</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="style.css?v=12">
+</head>
+<body>
+<div class="statusbar" aria-hidden="true"></div>
+<div id="app"></div>
+
+<!-- Screens -->
+<template id="ui">
+<div data-phone="1" style="position: relative; width: 100%; max-width: 520px; height: 100%; overflow: hidden; background: #000000; color: #ececef; font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif; font-size: 15px; line-height: 1.45; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; letter-spacing: -0.015em; font-weight: 400">
+
+<div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; opacity: {{glowOp}}; transition: opacity .4s ease; background: radial-gradient(340px 300px at 0% 40%, rgba(255,138,76,0.10), transparent 72%), radial-gradient(360px 300px at 100% 0%, rgba(49,130,246,0.20), transparent 72%)"></div>
+<div class="vs" style="position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior-x: none; overscroll-behavior-y: none; -webkit-overflow-scrolling: touch; padding: 0 0 112px">
+
+<sc-if value="{{basilHome}}">
+<div class="scr" style="padding: var(--top) 0 0; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 16px">
+<span style="display: flex; align-items: center; gap: 8px"><span style="height: 30px; min-width: 30px; padding: 0 7px; box-sizing: border-box; border-radius: 9px; background: #3182F6; color: #FFFFFF; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center">₩</span><b style="font-size: 20px; letter-spacing: -0.02em">Spendly</b></span>
+<div style="display: flex; align-items: center; gap: 8px">
+<div style="display: flex; align-items: center; height: 40px; padding: 0 4px; border-radius: 20px; border: 1px solid #2c2c34; background: rgba(255,255,255,0.05)">
+<button type="button" onClick="{{prevMonth}}" disabled="{{prevDisabled}}" aria-label="Previous month" style="width: 30px; height: 32px; border: 0; background: transparent; color: #8e8e96; opacity: {{prevOpacity}}; cursor: pointer">‹</button>
+<span style="display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; padding: 0 4px"><span style="width: 6px; height: 6px; border-radius: 50%; background: #3cc9b9"></span>{{monthShort}}</span>
+<button type="button" onClick="{{nextMonth}}" disabled="{{nextDisabled}}" aria-label="Next month" style="width: 30px; height: 32px; border: 0; background: transparent; color: #8e8e96; opacity: {{nextOpacity}}; cursor: pointer">›</button>
+</div>
+<button type="button" onClick="{{openSearch}}" aria-label="{{t.searchPh}}" style="width: 40px; height: 40px; border-radius: 50%; border: 1px solid #2c2c34; background: rgba(255,255,255,0.05); color: #ececef; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" style="fill: none; stroke: currentColor; stroke-width: 2.2"></circle><path d="M20.5 20.5l-4.2-4.2" style="fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round"></path></svg></button>
+</div>
+</div>
+
+<section class="r1" aria-label="{{t.budget}}" style="margin: 0 16px; border-radius: 20px; padding: 16px 18px; background: #18181b; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 13px; color: #8e8e96">{{periodLbl}}</span><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: {{statusColor}}"><span style="width: 7px; height: 7px; border-radius: 50%; background: {{statusColor}}"></span>{{statusLbl}}</span></div>
+<div style="display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap"><b style="font-size: 32px; line-height: 1.1; letter-spacing: -0.03em">{{totalCount}}</b><span style="font-size: 13px; color: #8e8e96">{{ofBudget}}</span></div>
+<div role="img" aria-label="{{budgetAria}}" style="position: relative; height: 8px; border-radius: 4px; background: rgba(255,255,255,0.08)"><div class="grow" style="height: 8px; border-radius: 4px; width: {{barPct}}%; background: {{statusColor}}"></div><sc-if value="{{todayOn}}"><span aria-hidden="true" style="position: absolute; top: -3px; left: {{paceMark}}%; width: 2px; height: 14px; border-radius: 1px; background: #ececef; opacity: 0.6"></span></sc-if></div>
+<div style="display: flex; justify-content: space-between; font-size: 12px; color: #8e8e96"><span><b style="color: {{remColor}}; font-weight: 600">{{remFmt}}</b> {{remWord}}</span><sc-if value="{{todayOn}}"><span>{{daysLeft}} {{t.daysLbl}}</span></sc-if></div>
+<sc-if value="{{todayOn}}"><div style="display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1px solid #2c2c34; font-size: 13px"><span style="color: #8e8e96">{{t.dailyAllow}}</span><b style="color: {{todayColor}}; font-weight: 600">{{todayLeft}}</b></div></sc-if>
+</section>
+
+<div class="r3" style="padding: 0; display: flex; flex-direction: column; gap: 10px">
+<div style="padding: 0 16px; display: flex; justify-content: space-between; align-items: baseline"><b style="font-size: 15px">{{t.quickLog}}</b><span style="font-size: 12px; color: #8e8e96">{{t.tapToday}}</span></div>
+<div class="hs" style="display: flex; gap: 8px; overflow-x: auto; padding: 0 16px">
+<sc-for list="{{favs}}" as="f">
+<button type="button" class="tap" onClick="{{f.add}}" aria-label="Add {{f.note}} {{f.amountFmt}} for today" style="flex: none; height: 52px; padding: 0 14px 0 8px; border-radius: 14px; display: flex; align-items: center; gap: 9px; background: #18181b; color: #ececef; cursor: pointer"><span aria-hidden="true" style="width: 38px; height: 38px; border-radius: 12px; background: #2c2c35; display: flex; align-items: center; justify-content: center; flex: none"><svg width="22" height="22" viewBox="0 0 24 24"><path d="{{f.i1}}" style="fill: {{f.color}}"></path><path d="{{f.i2}}" style="fill: none; stroke: {{f.i2c}}; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"></path></svg></span><span style="display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2"><span style="font-size: 13px">{{f.note}}</span><b style="font-size: 13px">{{f.amountFmt}}</b></span></button>
+</sc-for>
+</div>
+</div>
+
+<div class="r4" style="margin: 0 16px; display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 22px; background: #18181b">
+<span aria-hidden="true" style="width: 44px; height: 44px; border-radius: 14px; background: #2c2c35; display: flex; align-items: center; justify-content: center; flex: none"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 6h16a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 18H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 6Z" style="fill: #4D9BFF"></path><path d="M3 7.5l9 6 9-6" style="fill: none; stroke: #FFFFFF; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"></path></svg></span>
+<span style="flex: 1 1 auto; display: flex; flex-direction: column; line-height: 1.3; min-width: 0"><span style="font-size: 13px; color: #8b95a1">{{autoBtn}}</span><b style="font-size: 16px">{{autoTitle}}</b></span>
+<button type="button" class="tap" onClick="{{openCardShortcut}}" style="flex: none; height: 38px; padding: 0 14px; border: 0; border-radius: 11px; background: #222b3f; color: #5b9bff; font-size: 14px; font-weight: 600; cursor: pointer">{{autoCta}}</button>
+</div>
+
+<section class="r5" style="margin: 0 16px; border-radius: 20px; padding: 6px 16px 10px; background: #18181b; display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; align-items: center; height: 40px"><b style="font-size: 15px">{{t.whereWent}}</b><button type="button" onClick="{{goInsights}}" style="height: 32px; border: 0; background: transparent; color: #4D9BFF; font-weight: 600; font-size: 13px; cursor: pointer">{{t.seeAll}}</button></div>
+<sc-if value="{{noData}}"><p style="margin: 6px 0; color: #8e8e96; font-size: 14px">{{t.nothing}}</p></sc-if>
+<sc-for list="{{topCats}}" as="c">
+<button type="button" class="tap" onClick="{{c.open}}" style="width: 100%; display: flex; flex-direction: column; gap: 6px; padding: 8px 0; border: 0; background: transparent; color: #ececef; text-align: left; cursor: pointer">
+<span style="display: flex; align-items: center; gap: 10px; width: 100%"><span aria-hidden="true" style="width: 34px; height: 34px; border-radius: 10px; background: #2c2c35; display: flex; align-items: center; justify-content: center; flex: none"><svg width="20" height="20" viewBox="0 0 24 24"><path d="{{c.i1}}" style="fill: {{c.color}}"></path><path d="{{c.i2}}" style="fill: none; stroke: {{c.i2c}}; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"></path></svg></span><span style="flex: 1 1 auto; font-size: 14px">{{c.label}}</span><b style="font-size: 14px">{{c.amountFmt}}</b><span style="width: 36px; text-align: right; font-size: 12px; color: #8e8e96">{{c.pct}}%</span></span>
+<span style="display: block; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.06); margin-left: 36px"><span class="grow" style="display: block; height: 4px; border-radius: 2px; width: {{c.pct}}%; background: {{c.color}}"></span></span>
+</button>
+</sc-for>
+</section>
+
+<div class="r6" style="margin: 0 16px; border-radius: 20px; padding: 10px 16px 8px; background: #18181b; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; align-items: center"><b style="font-size: 18px">{{t.recent}}</b><button type="button" onClick="{{goHistory}}" style="height: 32px; border: 0; background: transparent; color: #4D9BFF; font-weight: 600; font-size: 13px; cursor: pointer">{{t.seeAll}}</button></div>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{recent}}" as="e">
+<button type="button" class="lp {{e.lpCls}}" onClick="{{e.edit}}" onPointerDown="{{e.lpDown}}" onPointerUp="{{e.lpEnd}}" onPointerLeave="{{e.lpEnd}}" onPointerCancel="{{e.lpEnd}}" onContextMenu="{{noMenu}}" style="-webkit-touch-callout: none; user-select: none; -webkit-user-select: none; width: calc(100% + 20px); margin: 0 -10px; padding: 0 10px !important; border-radius: 16px; display: flex; align-items: center; gap: 13px; min-height: 64px; border: 0; background: {{e.hl}}; color: #ececef; padding: 0; text-align: left; cursor: pointer">
+<span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 12px; flex: none; display: flex; align-items: center; justify-content: center; background: {{e.lbg}}; color: {{e.lfg}}; font-size: {{e.lfs}}px; font-weight: 700; letter-spacing: -0.03em"><sc-if value="{{e.isText}}">{{e.lt}}</sc-if><sc-if value="{{e.isIcon}}"><svg width="22" height="22" viewBox="0 0 24 24"><path d="{{e.i1}}" style="fill: #FFFFFF"></path><path d="{{e.i2}}" style="fill: none; stroke: {{e.lbg}}; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"></path></svg></sc-if></span>
+<span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; font-weight: 500; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{e.note}}</span><span style="font-size: 13.5px; color: #8e8e96; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{e.sub}}</span></span>
+<span style="font-size: 16px; font-weight: 600; white-space: nowrap; align-self: flex-start; padding-top: 12px">−{{e.amountPlain}}</span>
+</button>
+</sc-for>
+<sc-if value="{{noData}}"><p style="margin: 14px 0; color: #8e8e96; font-size: 14px">Tap + to add your first expense.</p></sc-if>
+</div>
+</div>
+
+</div>
+</sc-if>
+
+
+<sc-if value="{{isHistory}}">
+<div class="scr" style="padding: var(--top) 0 0">
+<div style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 44px; padding: 0 10px 0 18px">
+<b style="font-size: 18px">{{t.history}}</b>
+<div style="display: flex; align-items: center; gap: 2px">
+<button type="button" onClick="{{prevMonth}}" disabled="{{prevDisabled}}" aria-label="Previous month" style="width: 36px; height: 36px; border: 0; background: transparent; color: #8e8e96; opacity: {{prevOpacity}}; cursor: pointer"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 4L6 12l11 8Z" style="fill: currentColor"></path></svg></button>
+<b style="font-size: 17px; min-width: 44px; text-align: center">{{monthAbbr}}</b>
+<button type="button" onClick="{{nextMonth}}" disabled="{{nextDisabled}}" aria-label="Next month" style="width: 36px; height: 36px; border: 0; background: transparent; color: #8e8e96; opacity: {{nextOpacity}}; cursor: pointer"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l11 8-11 8Z" style="fill: currentColor"></path></svg></button>
+</div>
+<div style="display: flex; justify-content: flex-end; gap: 2px">
+<button type="button" onClick="{{toggleSearch}}" aria-label="Search" aria-pressed="{{searchPressed}}" style="width: 40px; height: 40px; border: 0; background: transparent; color: #ececef; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" style="fill: none; stroke: currentColor; stroke-width: 2"></circle><path d="M21 21l-4.3-4.3" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round"></path></svg></button>
+<button type="button" onClick="{{exportCsv}}" aria-label="Export month as CSV" style="width: 40px; height: 40px; border: 0; background: transparent; color: #ececef; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8" style="fill: currentColor"></circle><circle cx="12" cy="12" r="1.8" style="fill: currentColor"></circle><circle cx="19" cy="12" r="1.8" style="fill: currentColor"></circle></svg></button>
+</div>
+</div>
+<sc-if value="{{searchOpen}}">
+<div style="padding: 4px 18px 8px"><div style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: 12px; background: #18181b; border: 1px solid #2c2c34"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" style="fill: none; stroke: #8e8e96; stroke-width: 2"></circle></svg><label for="hsearch" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search this month</label><input id="hsearch" type="search" value="{{search}}" onChange="{{onSearch}}" placeholder="{{t.searchPh}}" style="flex: 1 1 auto; min-width: 0; height: 36px; border: 0; background: transparent; color: #ececef; font-size: 15px; font-family: inherit"></div></div>
+</sc-if>
+
+<div style="padding: 10px 18px 14px; display: flex; flex-direction: column; gap: 12px; border-bottom: 1px solid #2a2a31">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<b style="font-size: 28px; letter-spacing: -0.03em; line-height: 1.15">{{srcTotalFmt}}</b>
+<span style="font-size: 13px; color: #8e8e96">{{diffLead}} <b style="color: {{diffColor}}; font-weight: 600">{{diffAmt}}</b> {{diffTail}}</span>
+</div>
+<button type="button" onClick="{{goInsights}}" style="flex: none; height: 36px; padding: 0 14px; border: 0; border-radius: 10px; background: #2a2a32; color: #ececef; font-weight: 600; font-size: 13px; cursor: pointer">{{t.analysis}}</button>
+</div>
+<div role="img" aria-label="{{catAria}}" style="display: flex; gap: 3px; height: 10px">
+<sc-for list="{{segs}}" as="g"><div class="grow" style="flex: {{g.flex}} 1 0; min-width: 6px; border-radius: 4px; background: {{g.color}}"></div></sc-for>
+</div>
+<div aria-hidden="true" style="display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: #8e8e96">
+<sc-for list="{{segs}}" as="g"><span style="display: flex; align-items: center; gap: 5px"><span style="width: 8px; height: 8px; border-radius: 2px; background: {{g.color}}"></span>{{g.ko}}</span></sc-for>
+</div>
+</div>
+
+<div style="padding: 10px 6px 0">
+<div aria-hidden="true" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; font-size: 12px; color: #6e6e76; height: 26px; align-items: center"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+<sc-for list="{{weeks}}" as="w">
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr))">
+<sc-for list="{{w.cells}}" as="d">
+<button type="button" class="tap" onClick="{{d.pick}}" disabled="{{d.off}}" aria-label="{{d.aria}}" aria-pressed="{{d.pressed}}" style="height: 62px; min-width: 0; border: 0; background: transparent; padding: 4px 0 0; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer">
+<span style="width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: {{d.bg}}; box-shadow: inset 0 0 0 1.5px {{d.ring}}; color: {{d.numColor}}; transition: background-color .25s ease, transform .3s cubic-bezier(.3,1.6,.45,1); transform: scale({{d.sc}}); font-size: 16px; font-weight: {{d.fw}}">{{d.day}}</span>
+<span style="font-size: 9.5px; letter-spacing: -0.02em; color: {{d.amtColor}}; white-space: nowrap">{{d.amt}}</span>
+</button>
+</sc-for>
+</div>
+</sc-for>
+<button type="button" onClick="{{toggleCal}}" aria-label="{{calToggleAria}}" style="display: flex; width: 100%; height: 30px; border: 0; background: transparent; color: #6e6e76; align-items: center; justify-content: center; cursor: pointer"><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><path d="{{calChevron}}" style="fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round"></path></svg></button>
+</div>
+
+<div style="padding: 0 18px; display: flex; flex-direction: column">
+<sc-if value="{{hasCatFilter}}"><div style="padding: 6px 0"><button type="button" onClick="{{clearCat}}" style="height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid {{catFilterColor}}; background: transparent; color: #ececef; font-size: 13px; cursor: pointer">{{catFilterLabel}} · show all ×</button></div></sc-if>
+<sc-if value="{{noResults}}"><p style="margin: 18px 0; color: #8e8e96; font-size: 14px; text-align: center">{{t.nothing}}</p></sc-if>
+<sc-for list="{{groups}}" as="g">
+<div style="display: flex; flex-direction: column; padding-top: 18px">
+<div style="display: flex; justify-content: space-between; font-size: 13.5px; color: #8e8e96; padding-bottom: 2px"><span>{{g.label}}</span><span>{{g.totalFmt}}</span></div>
+<sc-for list="{{g.items}}" as="e">
+<button type="button" class="lp {{e.lpCls}}" onClick="{{e.edit}}" onPointerDown="{{e.lpDown}}" onPointerUp="{{e.lpEnd}}" onPointerLeave="{{e.lpEnd}}" onPointerCancel="{{e.lpEnd}}" onContextMenu="{{noMenu}}" style="-webkit-touch-callout: none; user-select: none; -webkit-user-select: none; width: calc(100% + 20px); margin: 0 -10px; padding: 0 10px !important; border-radius: 16px; display: flex; align-items: center; gap: 13px; min-height: 64px; border: 0; background: {{e.hl}}; color: #ececef; padding: 0; text-align: left; cursor: pointer">
+<span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 12px; flex: none; display: flex; align-items: center; justify-content: center; background: {{e.lbg}}; color: {{e.lfg}}; font-size: {{e.lfs}}px; font-weight: 700; letter-spacing: -0.03em"><sc-if value="{{e.isText}}">{{e.lt}}</sc-if><sc-if value="{{e.isIcon}}"><svg width="22" height="22" viewBox="0 0 24 24"><path d="{{e.i1}}" style="fill: #FFFFFF"></path><path d="{{e.i2}}" style="fill: none; stroke: {{e.lbg}}; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"></path></svg></sc-if></span>
+<span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; font-weight: 500; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{e.note}}</span><span style="font-size: 13.5px; color: #8e8e96; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{e.sub}}</span></span>
+<span style="font-size: 16px; font-weight: 600; white-space: nowrap; align-self: flex-start; padding-top: 12px">−{{e.amountPlain}}</span>
+</button>
+</sc-for>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isInsights}}">
+<div class="scr" style="padding: var(--top) 18px 0; display: flex; flex-direction: column">
+<div style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 44px">
+<b style="font-size: 18px">{{t.analysis}}</b>
+<div style="display: flex; align-items: center; gap: 2px">
+<button type="button" onClick="{{prevMonth}}" disabled="{{prevDisabled}}" aria-label="Previous month" style="width: 36px; height: 36px; border: 0; background: transparent; color: #8e8e96; opacity: {{prevOpacity}}; cursor: pointer"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 4L6 12l11 8Z" style="fill: currentColor"></path></svg></button>
+<b style="font-size: 17px; min-width: 44px; text-align: center">{{monthAbbr}}</b>
+<button type="button" onClick="{{nextMonth}}" disabled="{{nextDisabled}}" aria-label="Next month" style="width: 36px; height: 36px; border: 0; background: transparent; color: #8e8e96; opacity: {{nextOpacity}}; cursor: pointer"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l11 8-11 8Z" style="fill: currentColor"></path></svg></button>
+</div>
+<span></span>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 18px 0; border-bottom: 1px solid #2a2a31">
+<span style="display: flex; flex-direction: column"><span style="font-size: 13px; color: #8e8e96">{{t.spending}}</span><b style="font-size: 22px; letter-spacing: -0.03em">{{totalFmt}}</b></span>
+<span style="display: flex; flex-direction: column"><span style="font-size: 13px; color: #8e8e96">{{t.budget}}</span><b style="font-size: 22px; letter-spacing: -0.03em">{{budgetFmt}}</b></span>
+</div>
+
+<div style="display: flex; align-items: center; gap: 10px; padding: 20px 0; border-bottom: 1px solid #2a2a31">
+<div style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+<span style="font-size: 18px; line-height: 1.35; font-weight: 500">{{diffLead}} <b style="color: {{diffColor}}">{{diffAmt}}</b><br>{{diffTail}}</span>
+<span style="display: flex; gap: 14px; font-size: 12px; color: #8e8e96"><span style="display: flex; align-items: center; gap: 5px"><span style="width: 14px; height: 3px; border-radius: 2px; background: #6e6e76"></span>{{prevAbbr}}</span><span style="display: flex; align-items: center; gap: 5px"><span style="width: 14px; height: 3px; border-radius: 2px; background: #3182F6"></span>{{monthAbbr}}</span></span>
+</div>
+<svg width="150" height="96" viewBox="0 0 300 120" preserveAspectRatio="none" role="img" aria-label="{{cumAria}}" style="flex: none; overflow: visible"><defs><linearGradient id="spCum" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6e6e76" stop-opacity="0.45"></stop><stop offset="1" stop-color="#6e6e76" stop-opacity="0"></stop></linearGradient></defs><polygon points="{{prevArea}}" style="fill: url(#spCum)"></polygon><polyline points="{{prevPts}}" style="fill: none; stroke: #8b95a3; stroke-width: 3; stroke-linejoin: round"></polyline><polyline class="draw" pathLength="1" points="{{curPts}}" style="fill: none; stroke: #3182F6; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round"></polyline><circle class="fadein" cx="{{dotX}}" cy="{{dotY}}" r="7" style="fill: #3182F6; stroke: #17171c; stroke-width: 3"></circle></svg>
+</div>
+
+<div style="padding: 20px 0 8px; display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 13px; color: #8e8e96">{{t.spendingInsights}}</span>
+<div role="img" aria-label="{{catAria}}" style="display: flex; gap: 3px; height: 10px"><sc-for list="{{segs}}" as="g"><div class="grow" style="flex: {{g.flex}} 1 0; min-width: 6px; border-radius: 4px; background: {{g.color}}"></div></sc-for></div>
+</div>
+<div style="display: flex; flex-direction: column; border-bottom: 1px solid #2a2a31; padding-bottom: 8px">
+<sc-for list="{{catRows}}" as="c">
+<button type="button" class="tap" onClick="{{c.open}}" style="width: 100%; display: flex; flex-direction: column; gap: 6px; padding: 12px 0; border: 0; background: transparent; color: #ececef; text-align: left; cursor: pointer">
+<span style="display: flex; align-items: center; gap: 12px; width: 100%">
+<span style="width: 14px; height: 14px; border-radius: 4px; background: {{c.dot}}; flex: none"></span>
+<span style="flex: 1 1 auto; display: flex; align-items: baseline; gap: 6px; min-width: 0"><span style="font-size: 16px">{{c.ko}}</span><span style="font-size: 12px; color: #6e6e76">{{c.label}}</span></span>
+<b style="font-size: 16px; font-weight: 600">{{c.amountFmt}}</b>
+<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" style="fill: none; stroke: #4a5562; stroke-width: 2.4; stroke-linecap: round"></path></svg>
+</span>
+<sc-if value="{{c.hasLim}}">
+<span style="display: flex; align-items: center; gap: 10px; width: 100%; padding-left: 26px; box-sizing: border-box">
+<span style="flex: 1 1 auto; height: 5px; border-radius: 3px; background: rgba(255,255,255,0.07); overflow: hidden"><span class="grow" style="display: block; height: 5px; border-radius: 3px; width: {{c.limPct}}%; background: {{c.limColor}}"></span></span>
+<span style="font-size: 12px; color: {{c.limColor}}; white-space: nowrap">{{c.limText}}</span>
+</span>
+</sc-if>
+</button>
+</sc-for>
+</div>
+
+<div style="padding: 20px 0; display: flex; flex-direction: column; gap: 6px; border-bottom: 1px solid #2a2a31">
+<span style="font-size: 13px; color: #8e8e96">{{t.estLeft}}</span>
+<b style="font-size: 26px; letter-spacing: -0.03em; color: {{estColor}}">{{estFmt}}</b>
+<div style="display: flex; flex-direction: column; padding-top: 8px">
+<sc-for list="{{estRows}}" as="r">
+<div style="display: flex; align-items: center; gap: 12px; min-height: 48px">
+<span style="width: 30px; height: 30px; border-radius: 9px; background: {{r.bg}}; color: {{r.fg}}; font-size: 18px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex: none">{{r.sign}}</span>
+<span style="flex: 1 1 auto; font-size: 15px">{{r.label}}</span>
+<b style="font-size: 15px; font-weight: 600">{{r.amountFmt}}</b>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div style="padding: 20px 0 8px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 13px; color: #8e8e96">{{t.last6}}</span>
+<div role="img" aria-label="{{trendAria}}" style="position: relative; height: 130px; display: flex; align-items: flex-end; gap: 10px; border-bottom: 1px solid #2c2c34">
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: {{budgetLineS}}px; border-top: 2px dashed rgba(232,236,241,0.4)"></div>
+<sc-for list="{{trendS}}" as="m"><div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; justify-content: flex-end"><span style="font-size: 10px">{{m.short}}</span><div style="width: 100%; height: {{m.h}}px; border-radius: 6px 6px 0 0; background: {{m.color}}; opacity: {{m.op}}"></div></div></sc-for>
+</div>
+<div aria-hidden="true" style="display: flex; gap: 10px; font-size: 12px; margin-top: -4px"><sc-for list="{{trendS}}" as="m"><span style="flex: 1 1 0; text-align: center; font-weight: {{m.fw}}; color: {{m.lc}}">{{m.label}}</span></sc-for></div>
+<span style="font-size: 12px; color: #8e8e96">{{dashNote}}</span>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isSettings}}">
+<div class="scr" style="padding: var(--top) 18px 0; display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0 0 8px; font-size: 32px; font-weight: 600; letter-spacing: -0.02em">{{t.settings}}</h1>
+
+<button type="button" class="tap" onClick="{{openProfile}}" style="display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 18px; background: #18181b; color: #ececef; text-align: left; cursor: pointer; margin-bottom: 6px">
+<span aria-hidden="true" style="position: relative; width: 52px; height: 52px; border-radius: 50%; background: {{avBg}}; color: #FFFFFF; font-size: 22px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex: none; overflow: hidden">{{avTxt}}<sc-if value="{{avPhoto}}"><img src="{{avSrc}}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></sc-if></span>
+<span style="flex: 1 1 auto; display: flex; flex-direction: column; line-height: 1.3; min-width: 0"><b style="font-size: 17px">{{userName}}</b><span style="font-size: 13px; color: #8e8e96; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{userEmail}}</span><span style="font-size: 12px; color: #8e8e96; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px">{{userMeta}}</span></span>
+<span style="font-size: 13px; color: #4D9BFF; font-weight: 600">{{t.editProfile}}</span>
+</button>
+
+<span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #3cc9b9; padding: 6px 4px 0">{{t.general}}</span>
+<div style="border-radius: 16px; background: #18181b; overflow: hidden">
+<button type="button" onClick="{{openLang}}" style="width: 100%; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 14px; border: 0; border-bottom: 1px solid #2a2a31; background: transparent; color: #ececef; text-align: left; cursor: pointer"><span style="flex: 1 1 auto; font-size: 15px">{{t.languageLbl}}</span><span style="font-size: 15px; color: #8e8e96">{{langName}}</span><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" style="fill: none; stroke: #4a5562; stroke-width: 2.4; stroke-linecap: round"></path></svg></button>
+<button type="button" onClick="{{openCur}}" style="width: 100%; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 14px; border: 0; background: transparent; color: #ececef; text-align: left; cursor: pointer"><span style="flex: 1 1 auto; font-size: 15px">{{t.currencyLbl}}</span><span style="font-size: 15px; color: #8e8e96">{{curName}}</span><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" style="fill: none; stroke: #4a5562; stroke-width: 2.4; stroke-linecap: round"></path></svg></button>
+</div>
+
+<span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #3cc9b9; padding: 14px 4px 0">iPhone</span>
+<div style="border-radius: 16px; background: #18181b; overflow: hidden">
+<button type="button" onClick="{{openInstall}}" style="width: 100%; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 14px; border: 0; border-bottom: 1px solid #2a2a31; background: transparent; color: #ececef; text-align: left; cursor: pointer">
+<span style="width: 30px; height: 30px; border-radius: 8px; background: #3182F6; color: #FFFFFF; font-weight: 600; font-size: 13px; display: flex; align-items: center; justify-content: center; flex: none">₩</span>
+<span style="flex: 1 1 auto; display: flex; flex-direction: column; line-height: 1.3"><b style="font-size: 14px">{{t.a2hs}}</b><span style="font-size: 12px; color: #8e8e96">{{t.a2hsSub}}</span></span>
+<span class="pill" style="flex: none; height: 32px; padding: 0 14px; border-radius: 10px; display: inline-flex; align-items: center; font-size: 13px; font-weight: 600; background: {{installBg}}; color: {{installColor}}">{{installStatus}}</span>
+</button>
+<sc-for list="{{shortcuts}}" as="s">
+<button type="button" class="tap" onClick="{{s.open}}" style="width: 100%; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 14px; border: 0; border-bottom: 1px solid #2a2a31; background: transparent; color: #ececef; text-align: left; cursor: pointer">
+<span style="width: 30px; height: 30px; border-radius: 8px; background: {{s.color}}; color: #11161c; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex: none">{{s.icon}}</span>
+<span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.3"><b style="font-size: 14px">{{s.title}}</b><span style="font-size: 12px; color: #8e8e96; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{s.short}}</span></span>
+<span class="pill" style="flex: none; height: 32px; padding: 0 14px; border-radius: 10px; display: inline-flex; align-items: center; font-size: 13px; font-weight: 600; background: {{s.statusBg}}; color: {{s.statusColor}}">{{s.status}}</span>
+</button>
+</sc-for>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border-bottom: 1px solid #2a2a31">
+<span style="display: flex; flex-direction: column; line-height: 1.35"><b style="font-size: 14px">iPhone Shortcut</b><span style="font-size: 12px; color: #8e8e96">The button copies your key. In Shortcuts tap “Add Shortcut” and paste the key when asked.</span></span>
+<button type="button" class="tap" onClick="{{getShortcut}}" style="height: 44px; border: 0; border-radius: 12px; background: #3182F6; color: #FFFFFF; font-size: 14px; font-weight: 600; cursor: pointer">Get iPhone Shortcut</button>
+<span style="font-size: 12px; color: #8e8e96; line-height: 1.4">Double-tap: Settings → Accessibility → Touch → Back Tap → Double Tap → Spendly</span>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 14px">
+<span style="flex: 1 1 auto; display: flex; flex-direction: column; line-height: 1.3"><b style="font-size: 14px">Shortcut URL</b><span style="font-size: 12px; color: #8e8e96">For “Get Contents of URL” · POST</span></span>
+<button type="button" onClick="{{copyKey}}" style="height: 32px; padding: 0 12px; border: 1px solid #2c2c34; border-radius: 999px; background: #26262d; color: #ececef; font-size: 12px; font-weight: 600; cursor: pointer">Copy</button>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 14px; border-top: 1px solid #2a2a31">
+<span style="flex: 1 1 auto; display: flex; flex-direction: column; line-height: 1.3"><b style="font-size: 14px">Shortcut key</b><span style="font-size: 12px; color: #8e8e96">Private · goes in the JSON body as “key”</span></span>
+<button type="button" onClick="{{copyBody}}" style="height: 32px; padding: 0 12px; border: 1px solid #2c2c34; border-radius: 999px; background: #26262d; color: #ececef; font-size: 12px; font-weight: 600; cursor: pointer">Copy</button>
+</div>
+</div>
+<span style="font-size: 12px; color: #8e8e96; padding: 0 4px 8px">Shortcuts send expenses to the Spendly server with this key. Nothing opens on your phone. Keep the key private.</span>
+
+<span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #3cc9b9; padding: 6px 4px 0">{{t.budget}}</span>
+<div style="border-radius: 16px; background: #18181b; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 14px; font-weight: 600">{{t.monthlyBudget}}</span><b data-bfmt="1" style="font-size: 16px">{{budgetFmt}}</b></div>
+<div class="sl2" role="slider" tabindex="0" aria-label="{{t.monthlyBudget}}" aria-valuemin="100000" aria-valuemax="2000000" aria-valuenow="{{budget}}" aria-valuetext="{{budgetFmt}}" onPointerDown="{{slDown}}" onPointerMove="{{slMove}}" onPointerUp="{{slUp}}" onPointerCancel="{{slUp}}" onKeyDown="{{slKey}}" style="position: relative; height: 32px; margin: 6px 0; touch-action: none; cursor: pointer; -webkit-user-select: none; user-select: none"><span style="position: absolute; left: 0; right: 0; top: 13px; height: 6px; border-radius: 3px; background: #2c2c34; overflow: hidden"><span class="slFill" style="position: absolute; inset: 0; background: #3182F6; transform-origin: left center; transform: scaleX({{budgetF}})"></span></span><span style="position: absolute; top: 0; bottom: 0; left: 13px; right: 13px; pointer-events: none"><span class="slTh" style="position: absolute; inset: 0; transform: translateX({{budgetP}}%)"><span class="slKnob" style="position: absolute; top: 3px; left: -13px; width: 26px; height: 26px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 2px 8px rgba(0,0,0,0.35), 0 0 0 0.5px rgba(0,0,0,0.1)"></span></span></span></div>
+<div style="display: flex; align-items: center; gap: 12px; padding-top: 8px; border-top: 1px solid #2a2a31">
+<span style="flex: 1 1 auto; display: flex; flex-direction: column; line-height: 1.3"><b style="font-size: 14px">{{t.budgetAlerts}}</b><span style="font-size: 12px; color: #8e8e96">Notify at 80% and 100%</span></span>
+<button type="button" class="sw {{alertsCls}}" onClick="{{toggleAlerts}}" aria-pressed="{{alertsPressed}}" aria-label="Budget alerts" style="width: 51px; height: 31px; border-radius: 999px; border: 0; padding: 0; background: {{alertsBg}}; flex: none; cursor: pointer"><span class="knob"></span></button>
+</div>
+</div>
+
+<span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #3cc9b9; padding: 14px 4px 0">{{t.limits}}</span>
+<div style="border-radius: 16px; background: #18181b; padding: 4px 14px 10px">
+<span style="display: block; font-size: 12px; color: #8e8e96; padding: 8px 0 4px">{{t.limitsSub}}</span>
+<sc-for list="{{limRows}}" as="r">
+<div style="display: flex; align-items: center; gap: 10px; min-height: 50px; border-top: 1px solid #2a2a31">
+<span aria-hidden="true" style="width: 34px; height: 34px; border-radius: 10px; background: #2c2c35; display: flex; align-items: center; justify-content: center; flex: none"><svg width="20" height="20" viewBox="0 0 24 24"><path d="{{r.i1}}" style="fill: {{r.color}}"></path><path d="{{r.i2}}" style="fill: none; stroke: {{r.i2c}}; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"></path></svg></span>
+<span style="flex: 1 1 auto; font-size: 14px">{{r.label}}</span>
+<button type="button" class="tap" onClick="{{r.dec}}" aria-label="Lower {{r.label}} limit" style="width: 34px; height: 34px; border-radius: 50%; border: 1px solid #2c2c34; background: #26262d; color: #ececef; font-size: 18px; cursor: pointer">−</button>
+<b style="min-width: 86px; text-align: center; font-size: 14px; color: {{r.valColor}}">{{r.val}}</b>
+<button type="button" class="tap" onClick="{{r.inc}}" aria-label="Raise {{r.label}} limit" style="width: 34px; height: 34px; border-radius: 50%; border: 1px solid #2c2c34; background: #26262d; color: #ececef; font-size: 18px; cursor: pointer">+</button>
+</div>
+</sc-for>
+</div>
+
+<span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #3cc9b9; padding: 14px 4px 0">{{t.recurring}}</span>
+<div style="border-radius: 16px; background: #18181b; padding: 0 14px">
+<sc-for list="{{recurring}}" as="r">
+<div style="display: flex; align-items: center; gap: 10px; min-height: 56px; border-bottom: 1px solid #2a2a31">
+<span style="width: 28px; height: 28px; border-radius: 50%; background: {{r.color}}; color: #11161c; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex: none">↻</span>
+<span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.3"><b style="font-size: 14px">{{r.name}}</b><span style="font-size: 12px; color: #8e8e96">Day {{r.day}} · {{r.amountFmt}}</span></span>
+<button type="button" class="sw {{r.cls}}" onClick="{{r.toggle}}" aria-pressed="{{r.pressed}}" aria-label="{{r.toggleAria}}" style="width: 51px; height: 31px; border-radius: 999px; border: 0; padding: 0; background: {{r.swBg}}; flex: none; cursor: pointer"><span class="knob"></span></button>
+</div>
+</sc-for>
+<button type="button" onClick="{{openRecur}}" style="width: 100%; min-height: 50px; border: 0; background: transparent; color: #4D9BFF; font-weight: 600; font-size: 14px; text-align: left; padding: 0; cursor: pointer">＋ Add recurring expense</button>
+</div>
+
+<span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #3cc9b9; padding: 14px 4px 0">{{t.favorites}}</span>
+<div style="border-radius: 16px; background: #18181b; padding: 0 14px">
+<sc-for list="{{favs}}" as="f">
+<div style="display: flex; align-items: center; gap: 10px; min-height: 50px; border-bottom: 1px solid #2a2a31">
+<span aria-hidden="true" style="width: 34px; height: 34px; border-radius: 10px; background: #2c2c35; display: flex; align-items: center; justify-content: center; flex: none"><svg width="20" height="20" viewBox="0 0 24 24"><path d="{{f.i1}}" style="fill: {{f.color}}"></path><path d="{{f.i2}}" style="fill: none; stroke: {{f.i2c}}; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"></path></svg></span>
+<span style="flex: 1 1 auto; font-size: 14px">{{f.note}}</span>
+<b style="font-size: 13px">{{f.amountFmt}}</b>
+<button type="button" onClick="{{f.remove}}" aria-label="Remove favorite {{f.note}}" style="width: 36px; height: 36px; border: 0; background: transparent; color: #f2675c; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" style="fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round"></path></svg></button>
+</div>
+</sc-for>
+<span style="display: block; padding: 12px 0; font-size: 12px; color: #8e8e96">Save new favorites from the add sheet (☆).</span>
+</div>
+
+<button type="button" class="tap" onClick="{{exportCsv}}" style="margin-top: 14px; height: 48px; border-radius: 14px; background: #18181b; color: #ececef; font-weight: 600; font-size: 14px; cursor: pointer">Export {{monthName}} as CSV</button>
+<button type="button" class="tap" onClick="{{showWelcome}}" style="height: 44px; border: 0; background: transparent; color: #4D9BFF; font-weight: 600; font-size: 14px; cursor: pointer">{{t.welcomeAgain}}</button>
+<span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #3cc9b9; padding: 14px 4px 0">{{t.account}}</span>
+<div style="border-radius: 16px; background: #18181b; overflow: hidden">
+<button type="button" class="tap" onClick="{{openLogout}}" style="width: 100%; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 14px; border: 0; border-bottom: 1px solid #2a2a31; background: transparent; color: #ececef; text-align: left; font-size: 15px; cursor: pointer"><span style="flex: 1 1 auto">{{t.logOut}}</span></button>
+<button type="button" class="tap" onClick="{{openDelete}}" style="width: 100%; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 14px; border: 0; background: transparent; color: #f2675c; text-align: left; font-size: 15px; cursor: pointer"><span style="flex: 1 1 auto">{{t.deleteAcc}}</span></button>
+</div>
+</div>
+</sc-if>
+</div>
+
+<div aria-hidden="true" class="navfade" style="position: absolute; left: 0; right: 0; bottom: 0; height: 104px; background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.85) 55%, #000000 100%); pointer-events: none; z-index: 2"></div>
+<div class="navwrap" style="position: absolute; left: 30px; right: 30px; bottom: max(24px, calc(env(safe-area-inset-bottom) + 4px)); display: flex; align-items: center; gap: 8px; z-index: 2">
+<nav aria-label="Sections" onPointerDown="{{navDown}}" onPointerMove="{{navMove}}" onPointerUp="{{navUp}}" onPointerCancel="{{navCancel}}" style="position: relative; overflow: visible; touch-action: none; user-select: none; -webkit-user-select: none; flex: 1 1 auto; min-width: 0; height: 56px; box-sizing: border-box; padding: 4px; border-radius: 28px; background: linear-gradient(180deg, rgba(62,68,80,0.55), rgba(30,34,42,0.62)); backdrop-filter: blur(26px) saturate(180%) brightness(1.05); -webkit-backdrop-filter: blur(26px) saturate(180%) brightness(1.05); border: 1px solid rgba(255,255,255,0.13); box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), inset 0 -1px 0 rgba(0,0,0,0.35), inset 0 0 18px rgba(255,255,255,0.04), 0 16px 40px rgba(0,0,0,0.55); display: flex; align-items: center">
+<span aria-hidden="true" style="position: absolute; z-index: 0; inset: 4px; border-radius: 24px; overflow: hidden; pointer-events: none; transform: translateZ(0)"><span class="lens {{lensAnim}} {{lensDragCls}}" style="position: absolute; top: 0; bottom: 0; left: 0; width: 25%; border-radius: 24px; transform: translateX({{lensT}}); background: rgba(255,255,255,0.16)"></span></span>
+<sc-for list="{{tabsL}}" as="t">
+<button type="button" class="tap" onClick="{{t.go}}" aria-pressed="{{t.pressed}}" style="position: relative; z-index: 1; flex: 1 1 0; min-width: 0; height: 48px; border: 0; border-radius: 24px; background: transparent; color: {{t.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10px; font-weight: {{t.fw}}; letter-spacing: -0.01em; cursor: pointer; transition: color .3s ease, transform .35s cubic-bezier(.3,1.6,.45,1)"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="transform: scale({{t.sc}})"><path d="{{t.d}}" style="fill: {{t.fill}}; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; transition: fill .3s ease"></path></svg>{{t.label}}</button>
+</sc-for>
+<sc-for list="{{tabsR}}" as="t">
+<button type="button" class="tap" onClick="{{t.go}}" aria-pressed="{{t.pressed}}" style="position: relative; z-index: 1; flex: 1 1 0; min-width: 0; height: 48px; border: 0; border-radius: 24px; background: transparent; color: {{t.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10px; font-weight: {{t.fw}}; letter-spacing: -0.01em; cursor: pointer; transition: color .3s ease, transform .35s cubic-bezier(.3,1.6,.45,1)"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="transform: scale({{t.sc}})"><path d="{{t.d}}" style="fill: {{t.fill}}; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; transition: fill .3s ease"></path></svg>{{t.label}}</button>
+</sc-for>
+</nav>
+<button type="button" class="tap" onClick="{{openAdd}}" aria-label="Add expense" style="flex: none; width: 56px; height: 56px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.18); background: #3182F6; box-shadow: 0 10px 24px rgba(49,130,246,0.4); display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" style="fill: none; stroke: #FFFFFF; stroke-width: 2.4; stroke-linecap: round"></path></svg></button>
+</div>
+
+<sc-if value="{{hasSheet}}">
+<button type="button" class="{{oFade}}" onClick="{{closeSheet}}" aria-label="Close" style="position: absolute; inset: 0; border: 0; background: rgba(0,0,0,0.55); z-index: 3; animation: spFade 0.2s ease; cursor: pointer"></button>
+<div role="dialog" class="{{oDown}}" aria-label="{{sheetTitle}}" style="position: absolute; left: 0; right: 0; bottom: 0; max-height: calc(100% - 52px); overflow-y: auto; overflow-x: hidden; overscroll-behavior-x: none; z-index: 4; background: #18181b; border-top: 1px solid #2c2c34; border-radius: 24px 24px 0 0; padding: 8px 18px 30px; box-sizing: border-box; animation: spUp 0.32s cubic-bezier(.2,.8,.2,1); display: flex; flex-direction: column; gap: 12px" class="vs">
+<div style="position: sticky; top: -8px; z-index: 3; margin: -8px -18px 0; padding: 8px 18px 4px; background: #18181b; display: flex; flex-direction: column; gap: 4px; flex: none">
+<span aria-hidden="true" style="align-self: center; flex: none; width: 38px; height: 5px; border-radius: 3px; background: #3c3c44"></span>
+<div style="display: flex; align-items: center; justify-content: space-between; min-height: 36px">
+<button type="button" class="tap" onClick="{{closeSheet}}" style="height: 36px; padding: 0; border: 0; background: transparent; color: #4D9BFF; font-size: 15px; cursor: pointer">{{sheetLeft}}</button>
+<b style="font-size: 16px">{{sheetTitle}}</b>
+<span style="min-width: 52px; display: flex; justify-content: flex-end"><sc-if value="{{editing}}"><button type="button" onClick="{{deleteEditing}}" style="height: 36px; padding: 0; border: 0; background: transparent; color: #f2675c; font-size: 15px; cursor: pointer">{{t.del}}</button></sc-if></span>
+</div>
+</div>
+
+<sc-if value="{{sheetPaste}}">
+<label for="paste" style="font-size: 13px; color: #8e8e96">Paste the text your card company sent</label>
+<textarea id="paste" rows="5" value="{{pasteText}}" onChange="{{onPaste}}" placeholder="[Web발신] 신한카드 승인 12,500원 …" style="resize: none; min-height: 120px; padding: 12px; border: 1px solid #2c2c34; border-radius: 12px; background: #17171c; color: #ececef; font-size: 13px; line-height: 1.6"></textarea>
+<div style="display: flex; gap: 8px">
+<button type="button" onClick="{{readPaste}}" style="flex: 1 1 0; height: 44px; border: 0; border-radius: 12px; background: #3182F6; color: #FFFFFF; font-weight: 600; font-size: 15px; cursor: pointer">Read message</button>
+<button type="button" onClick="{{samplePaste}}" style="flex: 1 1 0; height: 44px; border: 1px solid #2c2c34; border-radius: 12px; background: transparent; color: #ececef; font-weight: 600; font-size: 15px; cursor: pointer">Try a sample</button>
+</div>
+<sc-if value="{{pasteErr}}"><div role="alert" style="padding: 12px; border-radius: 12px; background: #2b2210; border: 1px solid #5a4418; color: #f2c66d; font-size: 13px">{{pasteErrText}}</div></sc-if>
+<sc-if value="{{hasParse}}">
+<div style="border-radius: 14px; background: #26262d; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #3cc9b9">Spendly found</span>
+<div style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 12px; background: #2c2c35; display: flex; align-items: center; justify-content: center; flex: none"><svg width="24" height="24" viewBox="0 0 24 24"><path d="{{parsed.i1}}" style="fill: {{parsed.color}}"></path><path d="{{parsed.i2}}" style="fill: none; stroke: {{parsed.i2c}}; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"></path></svg></span><span style="flex: 1 1 auto; display: flex; flex-direction: column; line-height: 1.3; min-width: 0"><b style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{parsed.merchant}}</b><span style="font-size: 12px; color: #8e8e96">{{parsed.catLabel}} · {{parsed.when}}</span></span><b style="font-size: 18px">{{parsed.amountFmt}}</b></div>
+<div style="display: flex; gap: 8px">
+<button type="button" onClick="{{addParsed}}" style="flex: 1 1 0; height: 42px; border: 0; border-radius: 11px; background: #3182F6; color: #FFFFFF; font-weight: 600; cursor: pointer">Add</button>
+<button type="button" onClick="{{loadParsed}}" style="flex: 1 1 0; height: 42px; border: 1px solid #2c2c34; border-radius: 11px; background: transparent; color: #ececef; font-weight: 600; cursor: pointer">Edit first</button>
+</div>
+</div>
+</sc-if>
+<span style="font-size: 12px; color: #8e8e96; text-align: center">Tired of pasting? Set up the card message Shortcut in Settings and it logs these for you.</span>
+</sc-if>
+
+<sc-if value="{{sheetShortcut}}">
+<div style="display: flex; align-items: center; gap: 12px">
+<span style="width: 48px; height: 48px; border-radius: 13px; background: {{sc.color}}; color: #11161c; font-size: 22px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex: none">{{sc.icon}}</span>
+<span style="display: flex; flex-direction: column; line-height: 1.35"><b style="font-size: 17px">{{sc.title}}</b><span style="font-size: 13px; color: #8e8e96">{{sc.what}}</span></span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<span style="padding: 3px 9px; border-radius: 6px; background: #0f2b28; color: #3cc9b9; font-size: 12px; font-weight: 600">{{sc.trigger}}</span>
+<span style="padding: 3px 9px; border-radius: 6px; background: #162447; color: #9dbcff; font-size: 12px; font-weight: 600">{{sc.endpoint}}</span>
+</div>
+<div style="border-radius: 14px; background: #26262d; padding: 6px 14px">
+<sc-for list="{{sc.steps}}" as="st">
+<div style="display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid #252d37">
+<span style="width: 22px; height: 22px; border-radius: 50%; background: #2c2c34; color: #ececef; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex: none">{{st.n}}</span>
+<span style="font-size: 13px; line-height: 1.45">{{st.text}}</span>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{sc.hasNote}}"><span style="font-size: 12px; color: #f2c66d">{{sc.note}}</span></sc-if>
+<sc-if value="{{scIsBackTap}}"><button type="button" onClick="{{getShortcut}}" style="height: 50px; border: 0; border-radius: 14px; background: #3182F6; color: #FFFFFF; font-size: 16px; font-weight: 600; cursor: pointer">Get shortcut</button></sc-if>
+<button type="button" onClick="{{toggleShortcutDone}}" style="height: 44px; border: 1px solid #2c2c34; border-radius: 12px; background: transparent; color: #ececef; font-weight: 600; font-size: 14px; cursor: pointer">{{scDoneLabel}}</button>
+</sc-if>
+
+<sc-if value="{{sheetInstall}}">
+<span style="font-size: 14px; color: #8e8e96">Spendly is a web app. Add it to your Home Screen once and it opens full-screen with its own icon, works offline and can send notifications.</span>
+<div style="border-radius: 14px; background: #26262d; padding: 6px 14px">
+<sc-for list="{{installSteps}}" as="st">
+<div style="display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid #252d37"><span style="width: 22px; height: 22px; border-radius: 50%; background: #2c2c34; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex: none">{{st.n}}</span><span style="font-size: 14px">{{st.text}}</span></div>
+</sc-for>
+</div>
+<button type="button" onClick="{{markInstalled}}" style="height: 50px; border: 0; border-radius: 14px; background: #3182F6; color: #FFFFFF; font-size: 16px; font-weight: 600; cursor: pointer">{{installBtn}}</button>
+</sc-if>
+
+<sc-if value="{{sheetProfile}}">
+<!-- Profile photo -->
+<div style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 4px 0 2px">
+<label class="tap" style="position: relative; cursor: pointer" aria-label="{{pL.photo}}"><span aria-hidden="true" style="position: relative; width: 88px; height: 88px; border-radius: 50%; background: {{pAvBg}}; color: #FFFFFF; font-size: 36px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex: none; overflow: hidden">{{pAvTxt}}<sc-if value="{{pAvPhoto}}"><img src="{{pAvSrc}}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></sc-if></span><span style="position: absolute; right: -2px; bottom: -2px; width: 30px; height: 30px; border-radius: 50%; background: #3182F6; border: 3px solid #18181b; box-sizing: border-box; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" style="fill: none; stroke: #FFFFFF; stroke-width: 2; stroke-linejoin: round"></path><circle cx="12" cy="13" r="3.5" style="fill: none; stroke: #FFFFFF; stroke-width: 2"></circle></svg></span>
+<input type="file" accept="image/*" onChange="{{onPhoto}}" style="position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden">
+</label>
+<div role="radiogroup" aria-label="{{pL.avatar}}" style="display: grid; grid-template-columns: repeat(5, 40px); gap: 10px 12px; justify-content: center">
+<sc-for list="{{avOpts}}" as="a"><button type="button" class="tap" role="radio" aria-checked="{{a.on}}" aria-label="{{a.label}}" onClick="{{a.pick}}" style="width: 40px; height: 40px; border-radius: 50%; border: 0; padding: 0; background: {{a.bg}}; color: #FFFFFF; font-size: 19px; font-weight: 600; cursor: pointer; box-shadow: {{a.ring}}; transition: box-shadow .2s ease">{{a.txt}}</button></sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="pf-name" style="font-size: 13px; color: #8e8e96">{{t.nameLbl}}</label><input id="pf-name" type="text" value="{{pName}}" onChange="{{onPName}}" autocomplete="given-name" placeholder="" aria-invalid="{{pNameInv}}" style="height: 50px; padding: 0 14px; border-radius: 14px; background: #18181b; color: #ececef; font-size: 16px; font-family: inherit; border: 1px solid {{pNameBd}}"><sc-if value="{{pNameOn}}"><span role="alert" style="font-size: 12px; color: #ffb4ad">{{pNameTxt}}</span></sc-if></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="pf-email" style="font-size: 13px; color: #8e8e96">{{t.emailLbl}}</label><input id="pf-email" type="email" value="{{pEmail}}" onChange="{{onPEmail}}" autocomplete="email" placeholder="" aria-invalid="{{pEmailInv}}" style="height: 50px; padding: 0 14px; border-radius: 14px; background: #18181b; color: #ececef; font-size: 16px; font-family: inherit; border: 1px solid {{pEmailBd}}"><sc-if value="{{pEmailOn}}"><span role="alert" style="font-size: 12px; color: #ffb4ad">{{pEmailTxt}}</span></sc-if></div>
+<!-- About you -->
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="pf-birth" style="font-size: 13px; color: #8e8e96">{{pL.birth}}</label><div style="position: relative"><input id="pf-birth" class="dateIn" type="date" value="{{pBirth}}" onChange="{{onPBirth}}" max="{{todayIso}}" style="display: block; height: 50px; line-height: 48px; padding: 0 14px; border-radius: 14px; background: #18181b; color: {{pBirthColor}}; font-size: 16px; font-family: inherit; border: 1px solid #2c2c34; box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; color-scheme: dark; -webkit-appearance: none; appearance: none; text-align: left"><sc-if value="{{pBirthEmpty}}"><span aria-hidden="true" style="position: absolute; left: 15px; top: 0; line-height: 50px; font-size: 16px; color: #6b6b74; pointer-events: none">{{pL.birthPh}}</span></sc-if><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="position: absolute; right: 14px; top: 16px; pointer-events: none"><rect x="4" y="5" width="16" height="15" rx="3" style="fill: none; stroke: #8e8e96; stroke-width: 2"></rect><path d="M4 10h16M9 3v4M15 3v4" style="fill: none; stroke: #8e8e96; stroke-width: 2; stroke-linecap: round"></path></svg></div></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="pf-country" style="font-size: 13px; color: #8e8e96">{{pL.country}}</label><div style="position: relative"><select id="pf-country" onChange="{{onPCountry}}" style="height: 50px; padding: 0 14px; border-radius: 14px; background: #18181b; color: #ececef; font-size: 16px; font-family: inherit; border: 1px solid #2c2c34; box-sizing: border-box; width: 100%; -webkit-appearance: none; appearance: none; padding-right: 36px" options="{{countryOpts}}"></select><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="position: absolute; right: 14px; top: 18px; pointer-events: none"><path d="M6 9l6 6 6-6" style="fill: none; stroke: #8e8e96; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round"></path></svg></div></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span id="pf-gender" style="font-size: 13px; color: #8e8e96">{{pL.gender}}</span><div role="radiogroup" aria-labelledby="pf-gender" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px"><sc-for list="{{genderOpts}}" as="g"><button type="button" class="tap" role="radio" aria-checked="{{g.on}}" onClick="{{g.pick}}" style="height: 44px; border-radius: 12px; border: 1px solid {{g.bd}}; background: {{g.bg}}; color: {{g.fg}}; font-size: 14px; font-weight: 500; font-family: inherit; cursor: pointer; transition: background-color .2s ease, border-color .2s ease, color .2s ease">{{g.label}}</button></sc-for></div></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="pf-job" style="font-size: 13px; color: #8e8e96">{{pL.job}}</label><div style="position: relative"><select id="pf-job" onChange="{{onPJob}}" style="height: 50px; padding: 0 14px; border-radius: 14px; background: #18181b; color: #ececef; font-size: 16px; font-family: inherit; border: 1px solid #2c2c34; box-sizing: border-box; width: 100%; -webkit-appearance: none; appearance: none; padding-right: 36px" options="{{jobOpts}}"></select><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="position: absolute; right: 14px; top: 18px; pointer-events: none"><path d="M6 9l6 6 6-6" style="fill: none; stroke: #8e8e96; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round"></path></svg></div></div>
+</div>
+<button type="button" class="tap" onClick="{{saveProfile}}" style="height: 52px; border: 0; border-radius: 14px; background: #3182F6; color: #FFFFFF; font-size: 16px; font-weight: 600; cursor: pointer">{{t.save}}</button>
+</sc-if>
+
+<sc-if value="{{sheetLogout}}">
+<p style="margin: 0; font-size: 15px; color: #c3c9d2; line-height: 1.5">{{t.logOutSub}}</p>
+<button type="button" class="tap" onClick="{{doLogout}}" style="height: 52px; border: 0; border-radius: 14px; background: #2c2c34; color: #ececef; font-size: 16px; font-weight: 600; cursor: pointer">{{t.logOut}}</button>
+</sc-if>
+
+<sc-if value="{{sheetDelete}}">
+<div style="display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 14px; background: #2e1614; border: 1px solid #5a2620"><span aria-hidden="true" style="width: 30px; height: 30px; border-radius: 50%; background: #f2675c; color: #11161c; font-weight: 700; display: flex; align-items: center; justify-content: center; flex: none">!</span><span style="font-size: 14px; line-height: 1.5; color: #ffd2cc">{{t.deleteSub}}</span></div>
+<button type="button" class="tap" onClick="{{doDelete}}" style="height: 52px; border: 0; border-radius: 14px; background: #c0392b; color: #FFFFFF; font-size: 16px; font-weight: 600; cursor: pointer">{{t.deleteYes}}</button>
+<button type="button" class="tap" onClick="{{closeSheet}}" style="height: 44px; border: 0; background: transparent; color: #c3c9d2; font-size: 15px; font-weight: 600; cursor: pointer">{{t.cancel}}</button>
+</sc-if>
+
+<sc-if value="{{sheetRecur}}">
+<label for="rname" style="font-size: 13px; color: #8e8e96">Name</label>
+<input id="rname" type="text" value="{{rForm.name}}" onChange="{{onRName}}" placeholder="Rent" style="height: 44px; margin-top: -6px; padding: 0 12px; border: 1px solid #2c2c34; border-radius: 11px; background: #17171c; color: #ececef; font-size: 15px; font-family: inherit">
+<div style="display: flex; gap: 8px">
+<span style="flex: 2 1 0; display: flex; flex-direction: column; gap: 6px"><label for="ramt" style="font-size: 13px; color: #8e8e96">Amount ₩</label><input id="ramt" type="text" inputmode="numeric" value="{{rForm.amount}}" onChange="{{onRAmt}}" placeholder="350,000" style="height: 44px; padding: 0 12px; border: 1px solid #2c2c34; border-radius: 11px; background: #17171c; color: #ececef; font-size: 15px"></span>
+<span style="flex: 1 1 0; display: flex; flex-direction: column; gap: 6px"><label for="rday" style="font-size: 13px; color: #8e8e96">Day (1–28)</label><input id="rday" type="text" inputmode="numeric" value="{{rForm.day}}" onChange="{{onRDay}}" placeholder="25" style="height: 44px; padding: 0 12px; border: 1px solid #2c2c34; border-radius: 11px; background: #17171c; color: #ececef; font-size: 15px"></span>
+</div>
+<sc-if value="{{rErr}}"><span role="alert" style="font-size: 13px; color: #ffb4ad">{{rErrText}}</span></sc-if>
+<button type="button" onClick="{{addRecur}}" style="height: 50px; border: 0; border-radius: 14px; background: #3182F6; color: #FFFFFF; font-size: 16px; font-weight: 600; cursor: pointer">Add recurring</button>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{wizOpen}}">
+<button type="button" class="{{oFade}}" onClick="{{closeSheet}}" aria-label="Close" style="position: absolute; inset: 0; border: 0; background: rgba(5,7,10,0.62); -webkit- z-index: 7; animation: spFade 0.25s ease; cursor: pointer"></button>
+<div role="dialog" class="{{oUp}}" aria-label="{{wizTitle}}" style="position: absolute; left: 10px; right: 10px; top: calc(var(--top) + 2px); z-index: 8; border-radius: 32px; background: rgba(30,34,42,0.96); backdrop-filter: blur(30px) saturate(160%); -webkit-backdrop-filter: blur(30px) saturate(160%); border: 1px solid rgba(255,255,255,0.1); box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 24px 60px rgba(0,0,0,0.6); padding: 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; transform-origin: top center; animation: spPop 0.45s cubic-bezier(.2,1.25,.35,1)">
+<div style="display: flex; align-items: center; gap: 10px">
+<sc-if value="{{wizCanBack}}"><button type="button" class="tap" onClick="{{wizBack}}" aria-label="Back" style="width: 32px; height: 32px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.1); color: #ececef; display: flex; align-items: center; justify-content: center; cursor: pointer; flex: none"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" style="fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round"></path></svg></button></sc-if>
+<sc-if value="{{wizNoBack}}"><span style="width: 32px; height: 32px; border-radius: 9px; background: #3182F6; color: #FFFFFF; font-weight: 600; font-size: 14px; display: flex; align-items: center; justify-content: center; flex: none">₩</span></sc-if>
+<span style="flex: 1 1 auto; display: flex; flex-direction: column; line-height: 1.25; min-width: 0"><b style="font-size: 14px">{{wizTitle}}</b><span style="font-size: 12px; color: #8e8e96">{{wizSub}}</span></span>
+<span aria-label="{{wizStepAria}}" style="display: flex; gap: 4px; align-items: center"><sc-for list="{{wizDots}}" as="d"><span style="width: {{d.w}}px; height: 6px; border-radius: 3px; background: {{d.c}}; transition: width 0.3s ease"></span></sc-for></span>
+<button type="button" class="tap" onClick="{{closeSheet}}" aria-label="Close" style="width: 32px; height: 32px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.1); color: #c3c9d2; display: flex; align-items: center; justify-content: center; cursor: pointer; flex: none"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" style="fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round"></path></svg></button>
+</div>
+
+<sc-if value="{{step1}}">
+<b class="step" style="font-size: 22px; letter-spacing: -0.02em">{{t.askAmount}}</b>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0">
+<span aria-live="polite" class="{{amtAnim}}" style="display: inline-block; font-size: 46px; font-weight: 600; letter-spacing: -0.03em; color: {{amtColor}}; transition: color .2s ease">{{amtDisplay}}</span>
+<sc-if value="{{hasAmtErr}}"><span role="alert" class="errIn" style="font-size: 13px; color: #ffb4ad">{{errors.amount}}</span></sc-if>
+<sc-if value="{{convHint}}"><span style="font-size: 13px; color: #8e8e96">≈ {{amtConv}}</span></sc-if>
+</div>
+<sc-if value="{{showFavs}}">
+<div class="hs" role="group" aria-label="Favorites" style="display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px; padding: 0 16px">
+<sc-for list="{{favs}}" as="f">
+<button type="button" class="tap" onClick="{{f.addPop}}" aria-label="Log {{f.note}} {{f.amountFmt}}" style="flex: none; height: 36px; padding: 0 12px; border-radius: 999px; border: 1px dashed #3c3c44; background: transparent; color: #ececef; font-size: 13px; display: flex; align-items: center; gap: 6px; cursor: pointer"><span style="color: #f7c948">☆</span>{{f.note}} <b>{{f.amountFmt}}</b></button>
+</sc-for>
+</div>
+</sc-if>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{keys}}" as="k">
+<button type="button" class="key tap" onClick="{{k.press}}" aria-label="{{k.aria}}" style="height: 48px; border: 0; border-radius: 13px; background: rgba(255,255,255,0.07); color: #ececef; font-size: 21px; font-weight: 600; cursor: pointer">{{k.label}}</button>
+</sc-for>
+</div>
+<button type="button" class="tap" onClick="{{wizNext}}" style="height: 54px; border: 0; border-radius: 16px; background: {{nextBg}}; color: #FFFFFF; font-size: 17px; font-weight: 600; cursor: pointer">{{t.next}}</button>
+<sc-if value="{{showFavs}}"><button type="button" onClick="{{openPaste}}" style="height: 30px; margin-top: -6px; border: 0; background: transparent; color: #4D9BFF; font-size: 13px; font-weight: 600; cursor: pointer">{{t.pasteInstead}}</button></sc-if>
+</sc-if>
+
+<sc-if value="{{step2}}">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px"><b style="font-size: 22px; letter-spacing: -0.02em">{{t.askCategory}}</b><span style="font-size: 17px; font-weight: 600; color: #4D9BFF">{{amtDisplay}}</span></div>
+<div class="step" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{chips}}" as="c">
+<button type="button" class="tap {{c.popCls}}" onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" style="height: 60px; transition: background-color .25s ease, border-color .25s ease; padding: 0 12px; border-radius: 16px; display: flex; align-items: center; gap: 10px; background: {{c.bg}}; color: #ececef; border: 1.5px solid {{c.bd}}; text-align: left; cursor: pointer"><span aria-hidden="true" style="width: 42px; height: 42px; border-radius: 12px; background: #2c2c35; display: flex; align-items: center; justify-content: center; flex: none"><svg width="25" height="25" viewBox="0 0 24 24"><path d="{{c.i1}}" style="fill: {{c.color}}"></path><path d="{{c.i2}}" style="fill: none; stroke: {{c.i2c}}; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"></path></svg></span><span style="display: flex; flex-direction: column; line-height: 1.25; min-width: 0"><b style="font-size: 15px">{{c.label}}</b><span style="font-size: 11px; color: #8e8e96">{{c.sub}}</span></span></button>
+</sc-for>
+</div>
+<span style="font-size: 12px; color: #8e8e96; text-align: center">{{t.tapToContinue}}</span>
+</sc-if>
+
+<sc-if value="{{step3}}">
+<b class="step" style="font-size: 22px; letter-spacing: -0.02em">{{t.askDetails}}</b>
+<div class="step" style="display: flex; gap: 8px">
+<button type="button" class="tap" onClick="{{goStep1}}" style="flex: 1 1 0; padding: 12px; border-radius: 16px; background: rgba(255,255,255,0.04); color: #ececef; text-align: left; display: flex; flex-direction: column; gap: 2px; cursor: pointer"><span style="font-size: 11px; color: #8e8e96">{{t.amountLbl}} ✎</span><b style="font-size: 20px; letter-spacing: -0.02em">{{amtDisplay}}</b></button>
+<button type="button" class="tap" onClick="{{goStep2}}" style="flex: 1 1 0; padding: 12px; border-radius: 16px; background: rgba(255,255,255,0.04); color: #ececef; text-align: left; display: flex; flex-direction: column; gap: 4px; cursor: pointer"><span style="font-size: 11px; color: #8e8e96">{{t.categoryLbl}} ✎</span><span style="display: flex; align-items: center; gap: 6px"><span style="width: 20px; height: 20px; border-radius: 50%; background: {{selCat.color}}; color: #11161c; font-size: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{selCat.ini}}</span><b style="font-size: 15px">{{selCat.label}}</b></span></button>
+</div>
+<div style="display: flex; gap: 6px">
+<sc-for list="{{dateBtns}}" as="b">
+<button type="button" class="tap" onClick="{{b.pick}}" aria-pressed="{{b.pressed}}" style="flex: 1 1 0; height: 42px; border-radius: 12px; font-size: 14px; font-weight: 600; background: {{b.bg}}; color: #ececef; border: 1px solid {{b.bd}}; cursor: pointer">{{b.label}}</button>
+</sc-for>
+<label for="date" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Other date</label>
+<input id="date" type="date" max="{{todayIso}}" value="{{form.date}}" onChange="{{onDate}}" style="flex: 1.3 1 0; min-width: 0; height: 42px; padding: 0 8px; border-radius: 12px; border: 1px solid {{dateBd}}; background: #17171c; color: #ececef; font-size: 13px; font-family: inherit">
+</div>
+<sc-if value="{{hasDateErr}}"><span role="alert" style="font-size: 13px; color: #ffb4ad; margin-top: -6px">{{errors.date}}</span></sc-if>
+<div style="display: flex; gap: 6px">
+<label for="note" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Note</label>
+<input id="note" type="text" autocomplete="off" placeholder="{{t.notePh}}" value="{{form.note}}" onChange="{{onNote}}" style="flex: 1 1 auto; min-width: 0; height: 46px; padding: 0 12px; border-radius: 12px; border: 1px solid {{noteBd}}; background: #17171c; color: #ececef; font-size: 15px; font-family: inherit">
+<button type="button" onClick="{{saveFav}}" aria-label="Save as quick log favorite" style="width: 46px; height: 46px; border-radius: 12px; border: 1px solid #2c2c34; background: #17171c; color: #f7c948; font-size: 18px; cursor: pointer">☆</button>
+</div>
+<sc-if value="{{hasNoteErr}}"><span role="alert" style="font-size: 13px; color: #ffb4ad; margin-top: -6px">{{errors.note}}</span></sc-if>
+<button type="button" class="tap" onClick="{{save}}" style="height: 56px; border: 0; border-radius: 16px; background: #3182F6; color: #FFFFFF; font-size: 17px; font-weight: 600; cursor: pointer">{{submitLabel}}</button>
+<sc-if value="{{editing}}"><button type="button" onClick="{{deleteEditing}}" style="height: 40px; margin-top: -4px; border: 0; background: transparent; color: #f2675c; font-size: 15px; font-weight: 600; cursor: pointer">{{t.del}}</button></sc-if>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{qDoneOn}}">
+<div role="status" style="position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 9; height: 40px; padding: 0 16px 0 8px; border-radius: 20px; background: #000000; color: #FFFFFF; display: flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 13px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,0.5); animation: spIsland 0.45s cubic-bezier(.2,1.2,.35,1)">
+<span style="width: 26px; height: 26px; border-radius: 50%; background: #3dbe8b; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7" style="fill: none; stroke: #17171c; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round"></path></svg></span>{{qDone}}
+</div>
+</sc-if>
+
+<sc-if value="{{sheetLang}}">
+<button type="button" class="{{oFadeQ}}" onClick="{{closeSheet}}" aria-label="Close" style="position: absolute; inset: 0; z-index: 12; border: 0; background: rgba(10,10,14,0.66); -webkit- animation: spFade .25s ease; cursor: pointer"></button>
+<div role="dialog" aria-label="{{t.languageLbl}}" class="dlgIn {{oDlg}}" style="position: absolute; left: 50%; top: 50%; z-index: 13; width: 340px; box-sizing: border-box; padding: 22px 14px 14px; border-radius: 28px; background: #26262d; box-shadow: 0 30px 80px rgba(0,0,0,0.6); display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0 8px; text-align: center"><span style="font-size: 19px; font-weight: 600">{{t.languageLbl}}</span><span style="font-size: 13.5px; color: #8e8e96; line-height: 1.45">{{t.langSub}}</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{langs}}" as="l">
+<button type="button" class="opt" onClick="{{l.pick}}" aria-pressed="{{l.pressed}}" lang="{{l.code}}" style="width: 100%; display: flex; align-items: center; gap: 14px; padding: 10px 12px; border-radius: 16px; border: 0; background: {{l.rowBg}}; color: #ececef; text-align: left; cursor: pointer">
+<span aria-hidden="true" style="width: 42px; height: 42px; border-radius: 13px; background: {{l.tileBg}}; color: {{l.tileFg}}; font-size: {{l.tileFs}}px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex: none">{{l.tile}}</span>
+<span style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 1px; min-width: 0"><span style="font-size: 16px; font-weight: 500">{{l.label}}</span><span style="font-size: 13px; color: #8e8e96">{{l.sub2}}</span></span>
+<span aria-hidden="true" class="chk" style="width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: {{l.chkBg}}; border: 1.5px solid {{l.chkBd}}; transform: scale({{l.chkScale}}); flex: none"><svg width="13" height="13" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" style="fill: none; stroke: #FFFFFF; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: {{l.chkOp}}"></path></svg></span>
+</button>
+</sc-for>
+</div>
+<button type="button" class="tap" onClick="{{closeSheet}}" style="height: 50px; border: 0; border-radius: 16px; background: #3182F6; color: #FFFFFF; font-size: 16px; font-weight: 600; cursor: pointer">{{t.done}}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{sheetCur}}">
+<button type="button" class="{{oFadeQ}}" onClick="{{closeSheet}}" aria-label="Close" style="position: absolute; inset: 0; z-index: 12; border: 0; background: rgba(10,10,14,0.66); -webkit- animation: spFade .25s ease; cursor: pointer"></button>
+<div role="dialog" aria-label="{{t.currencyLbl}}" class="dlgIn {{oDlg}}" style="position: absolute; left: 50%; top: 50%; z-index: 13; width: 340px; box-sizing: border-box; padding: 22px 14px 14px; border-radius: 28px; background: #26262d; box-shadow: 0 30px 80px rgba(0,0,0,0.6); display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0 8px; text-align: center"><span style="font-size: 19px; font-weight: 600">{{t.currencyLbl}}</span><span style="font-size: 13.5px; color: #8e8e96; line-height: 1.45">{{t.curSub}}</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{curs}}" as="c">
+<button type="button" class="opt" onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" style="width: 100%; display: flex; align-items: center; gap: 14px; padding: 10px 12px; border-radius: 16px; border: 0; background: {{c.rowBg}}; color: #ececef; text-align: left; cursor: pointer">
+<span aria-hidden="true" style="width: 42px; height: 42px; border-radius: 13px; background: {{c.tileBg}}; color: {{c.tileFg}}; font-size: {{c.tileFs}}px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex: none">{{c.tile}}</span>
+<span style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 1px; min-width: 0"><span style="font-size: 16px; font-weight: 500">{{c.label}}</span><span style="font-size: 13px; color: #8e8e96">{{c.sub2}}</span></span>
+<span aria-hidden="true" class="chk" style="width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: {{c.chkBg}}; border: 1.5px solid {{c.chkBd}}; transform: scale({{c.chkScale}}); flex: none"><svg width="13" height="13" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" style="fill: none; stroke: #FFFFFF; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: {{c.chkOp}}"></path></svg></span>
+</button>
+</sc-for>
+</div>
+<span style="font-size: 12px; color: #6e6e76; text-align: center; line-height: 1.45; padding: 0 10px">{{rateNote}}</span>
+<button type="button" class="tap" onClick="{{closeSheet}}" style="height: 50px; border: 0; border-radius: 16px; background: #3182F6; color: #FFFFFF; font-size: 16px; font-weight: 600; cursor: pointer">{{t.done}}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{peekOn}}">
+<button type="button" class="pkBg" onClick="{{closePeek}}" aria-label="Close" style="position: absolute; inset: 0; z-index: 15; border: 0; opacity: {{pkBgOp}}; background: rgba(0,0,0,0.6); animation: spFade .3s ease backwards; cursor: pointer"></button>
+<div role="dialog" aria-label="{{pk.note}}" class="shIn" onPointerDown="{{shDown}}" onPointerMove="{{shMove}}" onPointerUp="{{shUp}}" onPointerCancel="{{shUp}}" style="position: absolute; left: 10px; right: 10px; bottom: 16px; z-index: 16; border-radius: 30px; background: #222229; padding: 8px 0 10px; box-shadow: 0 -10px 40px rgba(0,0,0,0.4); touch-action: none; transform: {{pkSheetT}}; transition: transform .34s cubic-bezier(.32,.72,0,1)">
+<span aria-hidden="true" style="display: block; width: 44px; height: 5px; margin: 0 auto 6px; border-radius: 3px; background: #4a4a52"></span>
+<div style="display: flex; align-items: center; gap: 12px; padding: 8px 22px 12px; margin-bottom: 4px; border-bottom: 0.5px solid rgba(255,255,255,0.07)">
+<span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 11px; flex: none; display: flex; align-items: center; justify-content: center; background: {{pk.lbg}}; color: {{pk.lfg}}; font-size: {{pk.lfs}}px; font-weight: 700; letter-spacing: -0.03em"><sc-if value="{{pk.isText}}">{{pk.lt}}</sc-if><sc-if value="{{pk.isIcon}}"><svg width="20" height="20" viewBox="0 0 24 24"><path d="{{pk.i1}}" style="fill: #FFFFFF"></path><path d="{{pk.i2}}" style="fill: none; stroke: {{pk.lbg}}; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"></path></svg></sc-if></span>
+<span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{pk.note}}</span><span style="font-size: 12.5px; color: #8e8e96">{{pk.catLabel}} · {{pk.dateFmt}}</span></span>
+<span style="font-size: 15px; font-weight: 600; color: {{pkAmtColor}}">−{{pk.amountPlain}}</span>
+</div>
+<button type="button" class="shRow" onClick="{{pkCat}}" style="width: 100%; min-height: 58px; padding: 0 22px; display: flex; align-items: center; gap: 16px; border: 0; background: transparent; color: #ececef; font-size: 17px; font-weight: 500; text-align: left; cursor: pointer"><span aria-hidden="true" style="width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; flex: none"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 9.5h13l-3.5-3.5M20 14.5H7l3.5 3.5" style="fill: none; stroke: #b9b9c0; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"></path></svg></span>{{t.changeCat}}</button>
+<button type="button" class="shRow" onClick="{{pkEdit}}" style="width: 100%; min-height: 58px; padding: 0 22px; display: flex; align-items: center; gap: 16px; border: 0; background: transparent; color: #ececef; font-size: 17px; font-weight: 500; text-align: left; cursor: pointer"><span aria-hidden="true" style="width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; flex: none"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M15.5 4.5l4 4L9 19l-5 1 1-5Z" style="fill: #f5a623"></path><path d="M15.5 4.5l4 4" style="fill: none; stroke: #e0761f; stroke-width: 2.2"></path><path d="M4 20l1-5 4 4Z" style="fill: #f3d3a4"></path></svg></span>{{t.memo}}</button>
+<button type="button" class="shRow" onClick="{{pkTot}}" style="width: 100%; min-height: 58px; padding: 0 22px; display: flex; align-items: center; gap: 16px; border: 0; background: transparent; color: #ececef; font-size: 17px; font-weight: 500; text-align: left; cursor: pointer"><span aria-hidden="true" style="width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; flex: none"><span style="width: 28px; height: 28px; border-radius: 50%; background: #2c2c35; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24"><path d="{{pkTotIcon}}" style="fill: none; stroke: #4D9BFF; stroke-width: 2.6; stroke-linecap: round"></path></svg></span></span>{{pkTotLabel}}</button>
+<button type="button" class="shRow" onClick="{{pkDup}}" style="width: 100%; min-height: 58px; padding: 0 22px; display: flex; align-items: center; gap: 16px; border: 0; background: transparent; color: #ececef; font-size: 17px; font-weight: 500; text-align: left; cursor: pointer"><span aria-hidden="true" style="width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; flex: none"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M9 9h10v10H9ZM5 15V5h10" style="fill: none; stroke: #b9b9c0; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"></path></svg></span>{{t.duplicate}}</button>
+<button type="button" class="shRow" onClick="{{pkDel}}" style="width: 100%; min-height: 58px; padding: 0 22px; display: flex; align-items: center; gap: 16px; border: 0; background: transparent; color: #ff6b62; font-size: 17px; font-weight: 500; text-align: left; cursor: pointer"><span aria-hidden="true" style="width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; flex: none"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M18 7l-1 13H7L6 7" style="fill: none; stroke: #ff6b62; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"></path></svg></span>{{t.del}}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{obOn}}">
+<div role="dialog" aria-label="Welcome to Spendly" style="position: absolute; inset: 0; z-index: 20; box-sizing: border-box; padding: calc(var(--top) + 4px) 20px 34px; display: flex; flex-direction: column; gap: 18px; color: #ececef; background: radial-gradient(340px 300px at 0% 30%, rgba(255,138,76,0.16), transparent 72%), radial-gradient(340px 300px at 100% 0%, rgba(111,157,255,0.2), transparent 72%), #000000; animation: spFade .3s ease">
+<div style="display: flex; align-items: center; justify-content: space-between; height: 32px">
+<span aria-label="{{obStepAria}}" style="display: flex; gap: 5px"><sc-for list="{{obDots}}" as="d"><span style="width: {{d.w}}px; height: 6px; border-radius: 3px; background: {{d.c}}; transition: width .35s cubic-bezier(.3,1.4,.4,1), background-color .3s ease"></span></sc-for></span>
+<sc-if value="{{obCanSkip}}"><button type="button" class="tap" onClick="{{obSkip}}" style="height: 32px; padding: 0 12px; border: 0; border-radius: 16px; background: rgba(255,255,255,0.08); color: #c3c9d2; font-size: 13px; font-weight: 600; cursor: pointer">{{t.skip}}</button></sc-if>
+</div>
+
+<sc-if value="{{ob1}}">
+<div class="step" style="position: relative; height: 250px; border-radius: 28px; overflow: hidden; background: linear-gradient(155deg, #1a47a8 0%, #145d96 50%, #0e7d7a 100%); box-shadow: 0 14px 36px rgba(0,0,0,0.45)">
+<div aria-hidden="true" style="position: absolute; right: -60px; top: -70px; width: 220px; height: 220px; border-radius: 50%; background: rgba(255,255,255,0.09)"></div>
+<div aria-hidden="true" style="position: absolute; left: -40px; bottom: -60px; width: 180px; height: 180px; border-radius: 50%; background: rgba(255,255,255,0.06)"></div>
+<span aria-hidden="true" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 96px; height: 96px; border-radius: 28px; background: #3182F6; color: #FFFFFF; font-size: 46px; font-weight: 700; display: flex; align-items: center; justify-content: center; box-shadow: 0 14px 30px rgba(49,130,246,0.45)">₩</span>
+<span aria-hidden="true" style="position: absolute; left: 16px; top: 28px; display: flex; align-items: center; gap: 8px; padding: 8px 12px 8px 8px; border-radius: 14px; background: rgba(23,23,28,0.85); font-size: 12px; animation: spFloat 5s ease-in-out infinite"><span style="width: 22px; height: 22px; border-radius: 7px; background: #2f6fd8; color: #FFFFFF; font-size: 8px; font-weight: 700; display: flex; align-items: center; justify-content: center">GS25</span><b>₩1,800 ✓</b></span>
+<span aria-hidden="true" style="position: absolute; right: 16px; bottom: 28px; display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; background: rgba(23,23,28,0.85); font-size: 12px; font-weight: 600; animation: spFloat 6s ease-in-out 1s infinite"><span style="width: 8px; height: 8px; border-radius: 50%; background: #3dbe8b"></span>{{t.onTrack}}</span>
+</div>
+<div class="step" style="display: flex; flex-direction: column; gap: 8px"><h1 style="margin: 0; font-size: 30px; line-height: 1.15; letter-spacing: -0.03em">{{t.ob1Title}}</h1><p style="margin: 0; font-size: 15px; color: #8e8e96; line-height: 1.5">{{t.ob1Sub}}</p></div>
+<div class="step" style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 12px"><span style="width: 36px; height: 36px; border-radius: 11px; background: #13223f; color: #4D9BFF; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex: none">3</span><span style="font-size: 15px">{{t.f1}}</span></div>
+<div style="display: flex; align-items: center; gap: 12px"><span style="width: 36px; height: 36px; border-radius: 11px; background: #162447; color: #4D9BFF; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex: none">✉</span><span style="font-size: 15px">{{t.f2}}</span></div>
+<div style="display: flex; align-items: center; gap: 12px"><span style="width: 36px; height: 36px; border-radius: 11px; background: #12291f; color: #3dbe8b; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex: none">✓</span><span style="font-size: 15px">{{t.f3}}</span></div>
+</div>
+</sc-if>
+
+<sc-if value="{{obAcct}}">
+<sc-if value="{{obSignup}}">
+<div class="step" style="display: flex; flex-direction: column; gap: 6px"><h1 style="margin: 0; font-size: 30px; letter-spacing: -0.03em">{{t.createAccount}}</h1><p style="margin: 0; font-size: 15px; color: #8e8e96">{{t.createSub}}</p></div>
+<div class="step" style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="su-name" style="font-size: 13px; color: #8e8e96">{{t.nameLbl}}</label><input id="su-name" type="text" value="{{obName}}" onChange="{{onObName}}" autocomplete="given-name" placeholder="" aria-invalid="{{eNameInv}}" style="height: 50px; padding: 0 14px; border-radius: 14px; background: #18181b; color: #ececef; font-size: 16px; font-family: inherit; border: 1px solid {{eNameBd}}"><sc-if value="{{eNameOn}}"><span role="alert" style="font-size: 12px; color: #ffb4ad">{{eNameTxt}}</span></sc-if></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="su-email" style="font-size: 13px; color: #8e8e96">{{t.emailLbl}}</label><input id="su-email" type="email" value="{{obEmail}}" onChange="{{onObEmail}}" autocomplete="email" placeholder="you@example.com" aria-invalid="{{eEmailInv}}" style="height: 50px; padding: 0 14px; border-radius: 14px; background: #18181b; color: #ececef; font-size: 16px; font-family: inherit; border: 1px solid {{eEmailBd}}"><sc-if value="{{eEmailOn}}"><span role="alert" style="font-size: 12px; color: #ffb4ad">{{eEmailTxt}}</span></sc-if></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="su-pw" style="font-size: 13px; color: #8e8e96">{{t.passwordLbl}}</label><div style="position: relative"><input id="su-pw" type="{{pwType}}" value="{{obPw}}" onChange="{{onObPw}}" autocomplete="new-password" placeholder="" aria-invalid="{{ePwInv}}" style="height: 50px; padding: 0 14px; border-radius: 14px; background: #18181b; color: #ececef; font-size: 16px; font-family: inherit; padding-right: 50px; width: 100%; box-sizing: border-box; border: 1px solid {{ePwBd}}"><button type="button" class="tap" onPointerDown="{{pwShow}}" onPointerUp="{{pwHide}}" onPointerLeave="{{pwHide}}" onPointerCancel="{{pwHide}}" onKeyDown="{{pwKeyDown}}" onKeyUp="{{pwHide}}" onContextMenu="{{pwNoMenu}}" aria-label="{{pwAria}}" aria-pressed="{{pwPressed}}" style="position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border: 0; border-radius: 12px; background: {{pwBtnBg}}; color: {{pwBtnFg}}; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: background-color .15s ease, color .15s ease; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" style="fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round"></path><circle cx="12" cy="12" r="3" style="fill: none; stroke: currentColor; stroke-width: 1.9"></circle><path d="{{pwSlash}}" style="fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round"></path></svg></button></div><sc-if value="{{ePwOn}}"><span role="alert" style="font-size: 12px; color: #ffb4ad">{{ePwTxt}}</span></sc-if></div>
+</div>
+<button type="button" class="tap step" onClick="{{toLogin}}" style="height: 36px; border: 0; background: transparent; color: #4D9BFF; font-size: 14px; font-weight: 600; cursor: pointer">{{t.haveAccount}}</button>
+</sc-if>
+<sc-if value="{{obLogin}}">
+<div class="step" style="display: flex; flex-direction: column; gap: 6px"><h1 style="margin: 0; font-size: 30px; letter-spacing: -0.03em">{{t.logInTitle}}</h1><p style="margin: 0; font-size: 15px; color: #8e8e96">{{t.logInSub}}</p></div>
+<div class="step" style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="li-email" style="font-size: 13px; color: #8e8e96">{{t.emailLbl}}</label><input id="li-email" type="email" value="{{obEmail}}" onChange="{{onObEmail}}" autocomplete="email" placeholder="you@example.com" aria-invalid="{{eEmailInv}}" style="height: 50px; padding: 0 14px; border-radius: 14px; background: #18181b; color: #ececef; font-size: 16px; font-family: inherit; border: 1px solid {{eEmailBd}}"><sc-if value="{{eEmailOn}}"><span role="alert" style="font-size: 12px; color: #ffb4ad">{{eEmailTxt}}</span></sc-if></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="li-pw" style="font-size: 13px; color: #8e8e96">{{t.passwordLbl}}</label><div style="position: relative"><input id="li-pw" type="{{pwType}}" value="{{obPw}}" onChange="{{onObPw}}" autocomplete="current-password" placeholder="" aria-invalid="{{ePwInv}}" style="height: 50px; padding: 0 14px; border-radius: 14px; background: #18181b; color: #ececef; font-size: 16px; font-family: inherit; padding-right: 50px; width: 100%; box-sizing: border-box; border: 1px solid {{ePwBd}}"><button type="button" class="tap" onPointerDown="{{pwShow}}" onPointerUp="{{pwHide}}" onPointerLeave="{{pwHide}}" onPointerCancel="{{pwHide}}" onKeyDown="{{pwKeyDown}}" onKeyUp="{{pwHide}}" onContextMenu="{{pwNoMenu}}" aria-label="{{pwAria}}" aria-pressed="{{pwPressed}}" style="position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border: 0; border-radius: 12px; background: {{pwBtnBg}}; color: {{pwBtnFg}}; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: background-color .15s ease, color .15s ease; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" style="fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round"></path><circle cx="12" cy="12" r="3" style="fill: none; stroke: currentColor; stroke-width: 1.9"></circle><path d="{{pwSlash}}" style="fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round"></path></svg></button></div><sc-if value="{{ePwOn}}"><span role="alert" style="font-size: 12px; color: #ffb4ad">{{ePwTxt}}</span></sc-if></div>
+</div>
+<button type="button" class="tap step" onClick="{{toSignup}}" style="height: 36px; border: 0; background: transparent; color: #4D9BFF; font-size: 14px; font-weight: 600; cursor: pointer">{{t.noAccount}}</button>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{obPrefs}}">
+<h1 class="step" style="margin: 0; font-size: 30px; letter-spacing: -0.03em">{{t.ob2Title}}</h1>
+
+<div class="step" role="group" aria-label="Language" style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #8e8e96">{{t.languageLbl}}</span>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px"><sc-for list="{{langs}}" as="l"><button type="button" class="tap" onClick="{{l.pick}}" aria-pressed="{{l.pressed}}" lang="{{l.code}}" style="height: 48px; padding: 0 12px; border-radius: 14px; background: {{l.obBg}}; border: 1.5px solid {{l.obBd}}; color: #ececef; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; cursor: pointer">{{l.label}}<span style="color: #4D9BFF">{{l.check}}</span></button></sc-for></div></div>
+<div class="step" role="group" aria-label="Currency" style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #8e8e96">{{t.currencyLbl}}</span>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px"><sc-for list="{{curs}}" as="c"><button type="button" class="tap" onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" aria-label="{{c.aria}}" style="height: 58px; border-radius: 14px; background: {{c.obBg}}; border: 1.5px solid {{c.obBd}}; color: #ececef; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; cursor: pointer"><b style="font-size: 17px">{{c.sym}}</b><span style="font-size: 11px; color: #8e8e96">{{c.code}}</span></button></sc-for></div></div>
+</sc-if>
+
+<sc-if value="{{obBudget}}">
+<div class="step" style="display: flex; flex-direction: column; gap: 8px"><h1 style="margin: 0; font-size: 30px; letter-spacing: -0.03em">{{t.ob3Title}}</h1><p style="margin: 0; font-size: 15px; color: #8e8e96">{{t.ob3Sub}}</p></div>
+<div class="step" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 28px 0 8px">
+<button type="button" class="tap" onClick="{{budgetDown}}" aria-label="Lower budget" style="width: 52px; height: 52px; border-radius: 50%; border: 1px solid #2c2c34; background: #18181b; color: #ececef; font-size: 24px; cursor: pointer">−</button>
+<span style="display: flex; flex-direction: column; align-items: center; gap: 4px"><b data-bfmt="1" aria-live="polite" style="font-size: 38px; letter-spacing: -0.035em">{{budgetFmt}}</b><span style="font-size: 13px; color: #8e8e96">{{perDayHint}}</span></span>
+<button type="button" class="tap" onClick="{{budgetUp}}" aria-label="Raise budget" style="width: 52px; height: 52px; border-radius: 50%; border: 1px solid #2c2c34; background: #18181b; color: #ececef; font-size: 24px; cursor: pointer">+</button>
+</div>
+<div class="sl2 step" role="slider" tabindex="0" aria-label="{{t.monthlyBudget}}" aria-valuemin="100000" aria-valuemax="2000000" aria-valuenow="{{budget}}" aria-valuetext="{{budgetFmt}}" onPointerDown="{{slDown}}" onPointerMove="{{slMove}}" onPointerUp="{{slUp}}" onPointerCancel="{{slUp}}" onKeyDown="{{slKey}}" style="position: relative; height: 32px; margin: 6px 0; touch-action: none; cursor: pointer; -webkit-user-select: none; user-select: none"><span style="position: absolute; left: 0; right: 0; top: 13px; height: 6px; border-radius: 3px; background: #2c2c34; overflow: hidden"><span class="slFill" style="position: absolute; inset: 0; background: #3182F6; transform-origin: left center; transform: scaleX({{budgetF}})"></span></span><span style="position: absolute; top: 0; bottom: 0; left: 13px; right: 13px; pointer-events: none"><span class="slTh" style="position: absolute; inset: 0; transform: translateX({{budgetP}}%)"><span class="slKnob" style="position: absolute; top: 3px; left: -13px; width: 26px; height: 26px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 2px 8px rgba(0,0,0,0.35), 0 0 0 0.5px rgba(0,0,0,0.1)"></span></span></span></div>
+</sc-if>
+
+<div style="flex: 1 1 auto"></div>
+<sc-if value="{{ob1}}"><button type="button" class="tap" onClick="{{toLoginFromIntro}}" style="height: 36px; margin-bottom: -8px; border: 0; background: transparent; color: #c3c9d2; font-size: 14px; font-weight: 600; cursor: pointer">{{t.haveAccount}}</button></sc-if>
+<button type="button" class="tap" onClick="{{obNext}}" style="height: 58px; border: 0; border-radius: 18px; background: #3182F6; color: #FFFFFF; font-size: 17px; font-weight: 600; cursor: pointer">{{obBtn}}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{hasToast}}">
+<div role="status" class="toast toastIn" onPointerDown="{{tDown}}" onPointerMove="{{tMove}}" onPointerUp="{{tUp}}" onPointerCancel="{{tUp}}" style="position: absolute; left: 10px; right: 10px; top: calc(var(--top) - 2px); z-index: 6; cursor: grab; display: flex; align-items: center; gap: 10px; padding: 12px 12px 16px 12px; background: rgba(44,44,52,0.88); backdrop-filter: blur(28px) saturate(160%); -webkit-backdrop-filter: blur(28px) saturate(160%); border: 0.5px solid rgba(255,255,255,0.08); border-radius: 24px; box-shadow: 0 14px 40px rgba(0,0,0,0.5); font-size: 13px">
+<span aria-hidden="true" style="position: absolute; left: 50%; bottom: 5px; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: rgba(255,255,255,0.28)"></span>
+<span style="width: 38px; height: 38px; border-radius: 10px; background: #3182F6; color: #FFFFFF; font-weight: 700; font-size: 18px; display: flex; align-items: center; justify-content: center; flex: none"><svg class="tick" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" style="fill: none; stroke: #FFFFFF; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round"></path></svg></span>
+<span style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 1px; min-width: 0"><span style="display: flex; justify-content: space-between; align-items: baseline"><b style="font-size: 14px; font-weight: 600">Spendly</b><span style="font-size: 12px; color: #8e8e96">now</span></span><span style="font-size: 14px; color: #d6d6da; line-height: 1.35">{{toast.msg}}</span></span>
+<sc-if value="{{toast.undo}}"><button type="button" onClick="{{undo}}" style="height: 32px; padding: 0 12px; border: 0; border-radius: 9px; background: #ececef; color: #11161c; font-weight: 600; font-size: 13px; cursor: pointer">{{t.undo}}</button></sc-if>
+</div>
+</sc-if>
+</div>
+</template>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="app.js?v=12"></script>
+</body>
+</html>
